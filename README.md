@@ -7,7 +7,10 @@ A Deep Q-Network agent that learns to play Snake from scratch, with a live Pygam
 
 ## Demo
 
-> **TODO:** Record a GIF of the trained agent and add it here before the final PR.
+| Episode 1 | Episode 100 | Episode 1000 |
+|:---:|:---:|:---:|
+| ![Episode 1](output/demo-ep-0001.gif) | ![Episode 100](output/demo-ep-0100.gif) | ![Episode 1000](output/demo-ep-1000.gif) |
+| Fully random — no learning yet | Actively targeting food | Competent, purposeful play |
 
 ## How it works
 

@@ -3,6 +3,7 @@
 .env.*.local
 output/*
 !output/.gitkeep
+!output/*.gif
 .DS_Store
 Thumbs.db
 Desktop.ini
