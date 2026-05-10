@@ -1,0 +1,21 @@
+.env
+.env.local
+.env.*.local
+output/*
+!output/.gitkeep
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+logs/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
