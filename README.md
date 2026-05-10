@@ -1,4 +1,4 @@
-# Reinforcement Learning Snake
+# 🐍 Reinforcement Learning Snake
 
 A Deep Q-Network agent that learns to play Snake from scratch, with a live Pygame visualizer showing the training process in real time.
 
@@ -90,9 +90,10 @@ python -m snake_rl.main train --no-render --episodes 2000
 # Watch the latest checkpoint
 python -m snake_rl.main watch
 
-# Watch a specific episode checkpoint (saved every 100 episodes)
+# Watch a specific episode checkpoint (saved at episode 1, then every 50 episodes)
+python -m snake_rl.main watch --checkpoint output/checkpoint_ep0001.pt
+python -m snake_rl.main watch --checkpoint output/checkpoint_ep0050.pt
 python -m snake_rl.main watch --checkpoint output/checkpoint_ep0100.pt
-python -m snake_rl.main watch --checkpoint output/checkpoint_ep0500.pt
 ```
 
 Press `Escape` or close the window to stop.
