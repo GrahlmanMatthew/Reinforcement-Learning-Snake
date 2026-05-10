@@ -11,25 +11,42 @@ A Deep Q-Network agent that learns to play Snake from scratch, with a live Pygam
 
 ## How it works
 
-The agent learns entirely from trial and error using a **Deep Q-Network (DQN)** — no handcrafted heuristics, no human demonstrations.
+The agent learns entirely from trial and error using a **Deep Q-Network (DQN)**.
 
-**State representation** — each game tick, the agent observes an 11-element binary vector:
+**State representation** — each game tick the agent observes 11 values, each either 0 or 1:
 
-| Features | Description |
-|---|---|
-| Danger straight / right / left | Will the next step in each direction cause a collision? |
-| Direction (one-hot) | Which way is the snake currently heading? |
-| Food left / right / up / down | Where is the food relative to the head? |
+| Index | Feature | Meaning |
+|---|---|---|
+| 0 | Danger straight | Moving forward next tick would cause a collision |
+| 1 | Danger right | Turning right next tick would cause a collision |
+| 2 | Danger left | Turning left next tick would cause a collision |
+| 3 | Moving left | Current heading is left |
+| 4 | Moving right | Current heading is right |
+| 5 | Moving up | Current heading is up |
+| 6 | Moving down | Current heading is down |
+| 7 | Food left | Food is to the left of the head |
+| 8 | Food right | Food is to the right of the head |
+| 9 | Food up | Food is above the head |
+| 10 | Food down | Food is below the head |
 
 **Action space** — three relative actions: go straight, turn right, turn left. Absolute directions are deliberately excluded: turning 180° causes instant death and would dominate early exploration.
 
 **Reward** — `+10` for eating food, `-10` for dying, `0` otherwise. A per-episode step limit (`100 + len(snake) × 20`) prevents the agent from looping indefinitely.
 
-**DQN algorithm** — the agent maintains two networks: an *online* network updated every step, and a *target* network refreshed every 100 steps. This separation stabilises training by preventing the Q-value targets from shifting while the online network is learning. Experiences are stored in a 100 000-entry replay buffer and sampled randomly each step, breaking the temporal correlations that destabilise gradient descent.
+**DQN algorithm — step by step:**
 
-**Exploration** — epsilon-greedy decay from 1.0 → 0.01. Early training is almost entirely random; by episode ~500 the agent acts almost greedily.
+1. The agent observes the current 11-feature state `s`.
+2. With probability ε it picks a random action; otherwise it picks the action with the highest Q-value from the **online network**. This is epsilon-greedy exploration — ε starts at 1.0 (fully random) and decays by ×0.995 each episode down to a floor of 0.01.
+3. The chosen action is executed in the game, producing a reward `r`, a new state `s'`, and a done flag.
+4. The experience `(s, action, r, s', done)` is pushed into a **replay buffer** — a ring buffer capped at 100 000 entries. Old experiences are evicted once it fills.
+5. A random mini-batch of 128 experiences is sampled from the buffer. Sampling randomly breaks the temporal correlation between consecutive game frames, which would otherwise cause the network to overfit to recent play.
+6. For each experience, a target Q-value is computed:
+   - Episode ended (death): `target = r`
+   - Episode ongoing: `target = r + 0.9 × max Q_target(s')` — the 0.9 is the discount factor γ, which down-weights future rewards.
+7. The mean squared error between the online network's Q-value predictions and the targets is backpropagated via Adam.
+8. Every 100 steps the **target network** has its weights hard-copied from the online network. Using a separate, slowly-updated network to compute the targets in step 6 prevents the training signal from chasing a moving target, which would destabilise learning.
 
-The result: a network with roughly 200 000 parameters that starts by flailing randomly and converges to a snake that consistently scores 20–50 within 1000 episodes on CPU.
+The result: a network with roughly 200 000 parameters that starts by flailing randomly and converges to a snake that consistently scores 20–50 within 1 000 episodes on CPU.
 
 ## Prerequisites
 
@@ -70,9 +87,12 @@ python -m snake_rl.main train --no-render --episodes 2000
 **Watch a trained agent:**
 
 ```bash
+# Watch the latest checkpoint
 python -m snake_rl.main watch
-# or specify a checkpoint:
-python -m snake_rl.main watch --checkpoint output/checkpoint.pt
+
+# Watch a specific episode checkpoint (saved every 100 episodes)
+python -m snake_rl.main watch --checkpoint output/checkpoint_ep0100.pt
+python -m snake_rl.main watch --checkpoint output/checkpoint_ep0500.pt
 ```
 
 Press `Escape` or close the window to stop.

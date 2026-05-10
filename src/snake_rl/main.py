@@ -116,7 +116,9 @@ def train(episodes: int = DEFAULT_EPISODES, render: bool = True) -> None:
                     agent.epsilon,
                 )
 
-            if episode % CHECKPOINT_FREQ == 0:
+            if episode == 1 or episode % CHECKPOINT_FREQ == 0:
+                episode_ckpt = _OUTPUT / f"checkpoint_ep{episode:04d}.pt"
+                agent.save_checkpoint(episode_ckpt)
                 agent.save_checkpoint(_CHECKPOINT)
 
     agent.save_checkpoint(_CHECKPOINT)
