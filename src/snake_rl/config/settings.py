@@ -13,7 +13,7 @@ TARGET_UPDATE_FREQ: int = 100  # update target network every N agent steps
 # Training run defaults
 DEFAULT_EPISODES: int = 1000
 CHECKPOINT_FREQ: int = 100  # save checkpoint every N episodes
-RENDER_FPS: int = 15  # FPS when rendering during training
+RENDER_FPS: int = 24  # FPS when rendering during training
 WATCH_FPS: int = 10  # FPS when watching a trained agent
 
 # Step limit per episode prevents infinite loops
